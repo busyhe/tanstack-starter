@@ -3,45 +3,53 @@ packages:
   - packages/*
 
 catalog:
-  '@commitlint/cli': ^19.8.0
-  '@commitlint/config-conventional': ^19.8.0
-  '@eslint/js': ^9.39.4
-  '@playwright/test': 1.61.1
-  '@radix-ui/react-slot': ^1.2.4
-  '@tailwindcss/postcss': 4.3.2
-  '@tailwindcss/vite': 4.3.2
-  '@turbo/gen': ^2.10.4
-  '@types/node': ^25.0.3
-  '@types/react': ^19.2.17
-  '@types/react-dom': ^19.2.3
-  '@vitest/coverage-v8': 4.1.10
-  '@typescript-eslint/eslint-plugin': ^8.63.0
-  '@typescript-eslint/parser': ^8.63.0
-  bumpp: ^10.3.2
+  '@commitlint/cli': ^21.3.0
+  '@commitlint/config-conventional': ^21.3.0
+  '@eslint/js': ^9.39.5
+  '@playwright/test': 1.65.1
+  '@radix-ui/react-slot': ^1.5.0
+  '@tailwindcss/postcss': 4.3.5
+  '@tailwindcss/vite': 4.3.5
+  '@turbo/gen': ^2.11.13
+  '@types/node': ^22.20.7
+  '@types/react': ^19.3.3
+  '@types/react-dom': ^19.3.0
+  '@typescript-eslint/eslint-plugin': ^8.74.0
+  '@typescript-eslint/parser': ^8.74.0
+  '@vitest/coverage-v8': 5.1.2
+  bumpp: ^11.1.0
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
-  czg: ^1.12.0
-  eslint: ^9.39.4
-  eslint-config-prettier: ^10.1.8
-  eslint-plugin-only-warn: ^1.1.0
+  czg: ^1.14.1
+  eslint: ^9.39.5
+  eslint-config-prettier: ^10.1.9
+  eslint-plugin-only-warn: ^1.2.1
   eslint-plugin-react: ^7.37.5
   eslint-plugin-react-hooks: ^7.1.1
-  eslint-plugin-turbo: ^2.10.4
-  globals: ^17.0.0
-  lefthook: ^2.0.13
-  lucide-react: ^0.562.0
-  prettier: ^3.7.4
-  react: 19.2.7
-  react-dom: 19.2.7
-  tailwind-merge: ^3.4.0
-  tailwindcss: 4.3.2
-  turbo: ^2.10.4
+  eslint-plugin-turbo: ^2.11.13
+  globals: ^17.14.0
+  lefthook: ^2.2.4
+  lucide-react: ^1.84.0
+  prettier: ^3.10.1
+  react: 19.3.1
+  react-dom: 19.3.1
+  tailwind-merge: ^3.7.1
+  tailwindcss: 4.3.5
+  turbo: ^2.11.13
   tw-animate-css: ^1.4.0
   typescript: ^7.0.2
-  typescript-eslint: ^8.63.0
-  vitest: 4.1.10
-  zod: ^4.3.5
+  typescript-eslint: ^8.74.0
+  vite: ^8.4.0
+  vitest: 5.1.2
+  zod: ^4.6.7
 
 catalogs:
   eslint-parser:
-    typescript: ^5.9.3
+    typescript: ~6.0.3
+
+packageExtensions:
+  # The WASI binding must provide the peer dependencies of its WASM runtime.
+  '@oxc-parser/binding-wasm32-wasi@0.120.0':
+    dependencies:
+      '@emnapi/core': ^1.7.1
+      '@emnapi/runtime': ^1.7.1

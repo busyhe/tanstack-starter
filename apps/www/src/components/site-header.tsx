@@ -2,7 +2,7 @@ import { siteConfig } from '@/config/site'
 import { MainNav } from '@/components/header/main-nav'
 import { ModeSwitcher } from '@/components/header/mode-switcher'
 import { Button } from '@workspace/ui/components/button'
-import { Github } from 'lucide-react'
+import { FolderGitIcon } from 'lucide-react'
 
 export function SiteHeader() {
   return (
@@ -15,7 +15,7 @@ export function SiteHeader() {
               {siteConfig.links.github && (
                 <Button asChild variant="ghost" size="icon" className="h-8 w-8 px-0">
                   <a href={siteConfig.links.github} target="_blank" rel="noreferrer">
-                    <Github className="size-4" />
+                    <FolderGitIcon className="size-4" />
                     <span className="sr-only">GitHub</span>
                   </a>
                 </Button>

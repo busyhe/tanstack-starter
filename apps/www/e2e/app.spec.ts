@@ -35,6 +35,18 @@ test('exposes readiness with security headers', async ({ request }) => {
   })
 })
 
+test('serves the generated sitemap with the home page canonical URL', async ({ page, request }) => {
+  await page.goto('/')
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
+  expect(canonical).toBeTruthy()
+
+  const response = await request.get('/sitemap.xml')
+
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toContain('xml')
+  expect(await response.text()).toContain(`<loc>${canonical}</loc>`)
+})
+
 test('returns a real 404 page', async ({ page }) => {
   const response = await page.goto('/missing')
 
