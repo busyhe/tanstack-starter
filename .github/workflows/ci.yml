@@ -15,15 +15,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
+  commitlint:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.22.3
+          cache: pnpm
+
+      - run: pnpm install --filter . --frozen-lockfile --ignore-scripts
+
+      - name: Commitlint (pull request)
+        if: github.event_name == 'pull_request'
+        run: pnpm exec commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+
+      - name: Commitlint (push)
+        if: github.event_name == 'push'
+        run: pnpm exec commitlint --from "${{ github.event.before }}" --to "${{ github.sha }}" --verbose
+
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       VITE_SITE_URL: https://example.com
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-        with:
-          fetch-depth: 0
 
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
 
@@ -47,14 +71,6 @@ jobs:
 
       - name: Format Check
         run: pnpm format:check
-
-      - name: Commitlint (pull request)
-        if: github.event_name == 'pull_request'
-        run: pnpm exec commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
-
-      - name: Commitlint (push)
-        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
-        run: pnpm exec commitlint --from "${{ github.event.before }}" --to "${{ github.sha }}" --verbose
 
       - name: Lint
         run: pnpm lint
@@ -86,3 +102,18 @@ jobs:
           curl --fail --silent --show-error \
             --retry 20 --retry-delay 1 --retry-all-errors \
             http://127.0.0.1:3101/api/health/ready
+
+  # Keep the existing required check while reporting both failures independently.
+  ci:
+    needs: [commitlint, verify]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require all applicable checks
+        env:
+          COMMITLINT: ${{ needs.commitlint.result }}
+          VERIFY: ${{ needs.verify.result }}
+        run: |
+          test "$VERIFY" = success
+          test "$COMMITLINT" = success || test "$COMMITLINT" = skipped

@@ -54,3 +54,18 @@ test('returns a real 404 page', async ({ page }) => {
   expect(response?.headers()['x-robots-tag']).toBe('noindex')
   await expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible()
 })
+
+test('exposes the saved theme and next action after hydration', async ({ page }) => {
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: /toggle theme/i })
+  await expect(toggle).toHaveAccessibleName(/system selected; switch to light/)
+  await toggle.click()
+  await toggle.click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(toggle).toHaveAccessibleName(/dark selected; switch to system/)
+  await toggle.press('Enter')
+  await expect(toggle).toHaveAccessibleName(/system selected; switch to light/)
+})

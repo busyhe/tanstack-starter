@@ -47,7 +47,7 @@ describe('ModeSwitcher', () => {
     localStorage.setItem('theme', 'dark')
     const button = renderSwitcher()
 
-    // dark → next in cycle is system.
+    expect(button.getAttribute('aria-label')).toContain('dark selected; switch to system')
     fireEvent.click(button)
     expect(localStorage.getItem('theme')).toBe('system')
   })
@@ -77,5 +77,9 @@ describe('ModeSwitcher', () => {
 
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+    window.dispatchEvent(new StorageEvent('storage', { key: null }))
+    expect(document.documentElement.dataset.theme).toBe('system')
+    expect(document.documentElement.classList.contains('light')).toBe(true)
   })
 })
