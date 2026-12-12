@@ -25,7 +25,7 @@ export function ModeSwitcher() {
     <Button
       variant="ghost"
       size="icon"
-      className="group/toggle h-8 w-8 px-0"
+      className="size-11 px-0"
       aria-label={hydrated ? `Toggle theme: ${theme} selected; switch to ${nextTheme}` : 'Toggle theme'}
       onClick={() => setTheme(nextTheme)}
     >

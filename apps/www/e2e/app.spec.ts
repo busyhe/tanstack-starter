@@ -12,7 +12,7 @@ test('renders SSR data and hydrates without page errors', async ({ page }) => {
 
   expect(response?.status()).toBe(200)
   await expect(page.locator('p').filter({ hasText: 'API health: ok' })).toBeVisible()
-  await page.getByRole('button', { name: /toggle theme/i }).click()
+  await page.getByRole('button', { name: /system selected; switch to light/i }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   expect(pageErrors).toEqual([])
   expect(consoleErrors).toEqual([])

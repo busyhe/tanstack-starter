@@ -4,11 +4,9 @@ import { Logo } from '@/components/logo'
 
 export function MainNav() {
   return (
-    <div className="mr-4 md:flex">
-      <Link to="/" className="mr-4 flex items-center gap-2 lg:mr-6">
-        <Logo className="size-6 rounded-sm" />
-        <span className="hidden font-bold lg:inline-block">{siteConfig.name}</span>
-      </Link>
-    </div>
+    <Link to="/" className="flex min-w-0 items-center gap-2 rounded-sm focus-visible:ring-2 focus-visible:ring-ring">
+      <Logo className="size-6 shrink-0 rounded-sm" />
+      <span className="truncate font-semibold">{siteConfig.name}</span>
+    </Link>
   )
 }

@@ -28,7 +28,7 @@ export function SiteFooter({ config = siteConfig }: { config?: SiteConfig }) {
     <footer className="border-grid border-t">
       <div className="container-wrapper">
         <div className="container py-4">
-          <div className="flex flex-col justify-between gap-2 text-balance text-center text-sm leading-loose text-muted-foreground md:flex-row md:text-left">
+          <div className="flex flex-col justify-between gap-2 text-balance wrap-anywhere text-center text-sm leading-loose text-muted-foreground md:flex-row md:text-left">
             {attribution}
             {config.links.github && (
               <span>

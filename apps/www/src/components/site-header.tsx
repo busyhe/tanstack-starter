@@ -10,10 +10,10 @@ export function SiteHeader() {
       <div className="container-wrapper">
         <div className="container flex h-14 items-center gap-2 md:gap-4">
           <MainNav />
-          <div className="ml-auto flex items-center gap-2 md:flex-1 md:justify-end">
+          <div className="ml-auto flex shrink-0 items-center">
             <nav className="flex items-center gap-0.5">
               {siteConfig.links.github && (
-                <Button asChild variant="ghost" size="icon" className="h-8 w-8 px-0">
+                <Button asChild variant="ghost" size="icon" className="size-11 px-0">
                   <a href={siteConfig.links.github} target="_blank" rel="noreferrer">
                     <FolderGitIcon className="size-4" />
                     <span className="sr-only">GitHub</span>
