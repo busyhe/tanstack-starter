@@ -1,5 +1,7 @@
 import { useHydrated } from '@tanstack/react-router'
-import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react'
+import MonitorIcon from 'lucide-react/icons/monitor'
+import MoonIcon from 'lucide-react/icons/moon'
+import SunIcon from 'lucide-react/icons/sun'
 import { useTheme, type Theme } from '@/components/theme-provider'
 import { Button } from '@workspace/ui/components/button'
 

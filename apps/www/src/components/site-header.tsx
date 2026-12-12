@@ -2,7 +2,7 @@ import { siteConfig } from '@/config/site'
 import { MainNav } from '@/components/header/main-nav'
 import { ModeSwitcher } from '@/components/header/mode-switcher'
 import { Button } from '@workspace/ui/components/button'
-import { FolderGitIcon } from 'lucide-react'
+import FolderGitIcon from 'lucide-react/icons/folder-git'
 
 export function SiteHeader() {
   return (

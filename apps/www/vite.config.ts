@@ -11,7 +11,9 @@ import { sitemapPages } from './src/config/sitemap'
 const config = defineConfig(({ command, mode }) => {
   const processClientEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith('VITE_')))
   const env = parseClientEnv({ ...loadEnv(mode, process.cwd(), 'VITE_'), ...processClientEnv }, command === 'build')
-  const nitroPlugins = nitro()
+  const nitroPlugins = nitro({
+    compressPublicAssets: { gzip: true, brotli: true },
+  })
 
   if (command === 'build') {
     // Index the sitemap and page manifest after TanStack Start writes them.

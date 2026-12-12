@@ -69,3 +69,22 @@ test('exposes the saved theme and next action after hydration', async ({ page })
   await toggle.press('Enter')
   await expect(toggle).toHaveAccessibleName(/system selected; switch to light/)
 })
+
+test('serves identical immutable JavaScript with Brotli, gzip or no compression', async ({ page, request }) => {
+  await page.goto('/')
+  const asset = await page.locator('link[rel="modulepreload"][href$=".js"]').first().getAttribute('href')
+  if (!asset) throw new Error('Missing entry module preload')
+  const getAsset = (encoding: string) => request.get(asset, { headers: { 'Accept-Encoding': encoding } })
+  const [original, gzip, brotli] = await Promise.all([getAsset('identity'), getAsset('gzip'), getAsset('br')])
+  expect(original.headers()['content-encoding']).toBeUndefined()
+  expect(gzip.headers()['content-encoding']).toBe('gzip')
+  expect(brotli.headers()['content-encoding']).toBe('br')
+  const originalText = await original.text()
+  for (const response of [gzip, brotli]) {
+    expect(response.status()).toBe(200)
+    expect(response.headers().vary?.toLowerCase()).toContain('accept-encoding')
+    expect(response.headers()['cache-control']).toContain('immutable')
+    expect(Number(response.headers()['content-length'])).toBeLessThan(Number(original.headers()['content-length']))
+    expect(await response.text()).toBe(originalText)
+  }
+})
