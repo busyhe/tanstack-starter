@@ -7,3 +7,17 @@
   --font-sans: ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
 }
+
+.status-backdrop {
+  background:
+    radial-gradient(circle, color-mix(in oklch, var(--primary) 26%, transparent) 1px, transparent 1px) center / 18px
+      18px,
+    radial-gradient(ellipse at center, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%);
+  mask-image: radial-gradient(ellipse 55% 68% at 78% 50%, black, transparent);
+}
+
+@media (max-width: 63.999rem) {
+  .status-backdrop {
+    mask-image: radial-gradient(ellipse 90% 55% at 65% 80%, black, transparent);
+  }
+}

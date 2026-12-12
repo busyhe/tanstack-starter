@@ -67,7 +67,7 @@ pnpm --filter www exec playwright install chromium
 | `VITE_GITHUB_URL`       | 项目 GitHub 地址                                |
 | `VITE_TWITTER_HANDLE`   | X/Twitter 用户名，可带或不带 `@`                |
 
-`pnpm scaffold:init` 会交互式生成本地 `apps/www/.env`，并同步 [`public/manifest.json`](public/manifest.json) 的名称和描述；`.env` 不应提交，PWA 图标仍需在 `public/` 中手动替换。
+`pnpm scaffold:init` 会交互式生成本地 `apps/www/.env`。开发服务和生产构建从 [清单模板](src/config/manifest.json) 生成 `/manifest.json`，名称与描述使用和首页相同的配置。图标放在 `public/` 下，不要提交 `.env`。
 
 ### 仅服务端/运行期
 
@@ -104,8 +104,10 @@ import { healthQueryOptions } from '@/lib/api/health'
 - 页面和 API route 放在 `src/routes`，使用 TanStack Router 文件路由约定。
 - 每个公开页面通过 `createSeo` 声明自己的 canonical，并同步 `src/config/sitemap.ts`；API route 不加入 sitemap。
 - 共享请求契约放在 `src/lib/api`，优先导出 `queryOptions` factory。
-- SSR loader 使用 `queryClient.ensureQueryData(...)` 预取；组件复用同一 factory，避免缓存 key 和请求逻辑分叉。
+- SSR loader 对必需数据使用 `queryClient.ensureQueryData(...)`。首页的健康状态属于可选数据，使用 `prefetchQuery(...)`，检查失败后页面仍可展示。组件复用同一个查询配置，支持手动刷新和重试。
 - `src/routeTree.gen.ts` 由构建工具生成，禁止手动编辑。
+
+新图标优先从 `lucide-react/icons/<name>` 按需导入，避免在 Nitro 服务端引入整套图标。
 
 健康检查接口均返回 `Cache-Control: no-store`：
 

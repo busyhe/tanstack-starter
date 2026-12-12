@@ -5,6 +5,10 @@
 架构审计、问题清单、关键决策、验证记录和后续路线图见
 [`docs/architecture-hardening.md`](docs/architecture-hardening.md)。
 
+首页展示服务端预取的 API 状态、应用版本和 UTC 检查时间。点击 **Refresh** 可以重新检查，失败时会保留最近一次成功的时间并提供 **Retry**。
+
+![首页和 API 状态面板](docs/homepage.jpg)
+
 ## 技术栈
 
 - **应用框架**：[TanStack Start](https://tanstack.com/start) + [TanStack Router](https://tanstack.com/router) + [TanStack Query](https://tanstack.com/query)
@@ -79,7 +83,9 @@ cp apps/www/.env.example apps/www/.env
 | `VITE_GITHUB_URL`       | 否       | 项目 GitHub 地址（HTTP/HTTPS URL）                  |
 | `VITE_TWITTER_HANDLE`   | 否       | X/Twitter 用户名，可带或不带 `@`                    |
 
-完整示例见 [`apps/www/.env.example`](apps/www/.env.example)。初始化脚本会同步 [`apps/www/public/manifest.json`](apps/www/public/manifest.json) 的名称和描述；图标仍需在同目录手动替换。
+完整示例见 [`apps/www/.env.example`](apps/www/.env.example)。首页、SEO 和 `/manifest.json` 共用站点名称与描述。
+留空时使用 [清单模板](apps/www/src/config/manifest.json) 的默认值。初始化脚本只写本地配置，开发服务和生产构建会生成清单。
+升级已有项目时，请将原 `public/manifest.json` 中的自定义字段迁移到清单模板，图标仍保留在 `apps/www/public/`。
 
 ### 运行期服务端变量
 
@@ -120,12 +126,17 @@ pnpm --filter www exec playwright install chromium
 pnpm test:e2e
 ```
 
+如果本机的 Chromium Headless Shell 无法正常运行，可以指定已安装的 Chrome，例如在 Bash 或 zsh 中运行
+`PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e`。未指定时，Playwright 使用默认 Chromium。
+
 ## 构建与运行
 
 ```bash
 VITE_SITE_URL=https://example.com pnpm build
 APP_VERSION=local pnpm start
 ```
+
+生产构建会为静态脚本和样式生成 Brotli、gzip 版本。Nitro 根据请求的 `Accept-Encoding` 返回对应版本，保留带哈希文件的长期缓存。
 
 默认监听 `3000` 端口。应用提供以下不缓存的探针：
 

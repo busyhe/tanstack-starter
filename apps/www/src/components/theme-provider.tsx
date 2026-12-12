@@ -38,14 +38,11 @@ function applyTheme(resolved: 'light' | 'dark', theme: Theme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Lazy initializers read localStorage synchronously on the client. The mode
-  // switcher's dynamic label explicitly suppresses this expected SSR mismatch;
-  // first-paint classes are already applied by the inline script in __root.
+  // The inline script applies the selected theme before first paint.
   const [theme, setThemeState] = useState<Theme>(getStoredTheme)
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark' | undefined>(() => {
     if (typeof window === 'undefined') return undefined
-    const initial = getStoredTheme()
-    return initial === 'system' ? getSystemTheme() : initial
+    return theme === 'system' ? getSystemTheme() : theme
   })
 
   // Follow OS changes while in system mode.
@@ -63,7 +60,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== THEME_STORAGE_KEY) return
+      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return
       const next = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : 'system'
       const resolved = next === 'system' ? getSystemTheme() : next
       setThemeState(next)

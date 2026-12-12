@@ -8,9 +8,9 @@ import { getServerEnv } from '@/env.server'
  *
  * 1. Co-locate a `queryOptions` factory with its response type here in `lib/api/`.
  * 2. Consume it in components via `useQuery(xxxQueryOptions())`.
- * 3. For SSR/preloading, call `queryClient.ensureQueryData(xxxQueryOptions())`
- *    in a route `loader` — the router's ssr-query integration (see router.tsx)
- *    will dehydrate/rehydrate the cache automatically.
+ * 3. In the route loader, use ensureQueryData for required data and
+ *    prefetchQuery for optional data like this health check. The router
+ *    handles dehydration and hydration automatically.
  *
  * Keeping keys + fetchers in one factory guarantees consistent cache keys
  * across loaders, components, prefetching, and invalidation.
@@ -51,5 +51,6 @@ export const getHealth = createServerFn({ method: 'POST' }).handler(() => getHea
 export const healthQueryOptions = () =>
   queryOptions({
     queryKey: ['health'],
+    retry: false,
     queryFn: ({ signal }): Promise<HealthResponse> => getHealth({ signal }),
   })

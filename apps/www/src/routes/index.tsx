@@ -1,54 +1,44 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import ArrowUpRightIcon from 'lucide-react/icons/arrow-up-right'
+import { Button } from '@workspace/ui/components/button'
+import { ApiStatus } from '@/components/api-status'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { siteConfig } from '@/config/site'
 import { healthQueryOptions } from '@/lib/api/health'
 import { createSeo } from '@/lib/seo'
 
 export const Route = createFileRoute('/')({
   head: () => createSeo(),
-  loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(healthQueryOptions())
-  },
+  // A failed status check should leave the page available for a manual retry.
+  loader: ({ context }) => context.queryClient.prefetchQuery(healthQueryOptions()),
   component: HomePage,
 })
 
-/** Example of the queryOptions convention — see src/lib/api/health.ts */
-function ApiStatus() {
-  const { data, isError } = useQuery(healthQueryOptions())
-
-  return (
-    <p className="mt-6 text-xs font-medium text-muted-foreground">
-      API health:{' '}
-      <span className={isError ? 'text-destructive' : 'text-foreground'}>
-        {isError ? 'unreachable' : (data?.status ?? 'checking…')}
-      </span>
-    </p>
-  )
-}
-
 function HomePage() {
   return (
-    <div data-wrapper="" className="border-grid flex flex-1 flex-col min-h-svh">
+    <div className="flex min-h-svh flex-col">
       <SiteHeader />
-      <main className="flex flex-1 flex-col container-wrapper">
-        <section className="relative isolate min-h-[calc(100svh-7rem)] overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,color-mix(in_oklch,var(--color-primary)_14%,transparent),transparent_42%)]" />
-          <div className="container relative flex min-h-[calc(100svh-7rem)] items-center py-16 md:py-24">
-            <div className="max-w-3xl">
-              <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
-                TanStack Start starter
-              </p>
-              <h1 className="mt-4 text-4xl font-semibold tracking-normal text-foreground sm:text-5xl md:text-6xl">
-                Build fast React apps with TanStack Start.
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                A clean starter surface with TanStack Router, Tailwind CSS, and shadcn/ui ready to customize.
-              </p>
-              <ApiStatus />
-            </div>
+      <main className="container-wrapper relative isolate flex flex-1 items-center overflow-hidden">
+        <div aria-hidden="true" className="status-backdrop pointer-events-none absolute inset-0 -z-10" />
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-20 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
+          <div className="min-w-0">
+            <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-balance wrap-anywhere sm:text-6xl lg:text-7xl">
+              {siteConfig.name}
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-7 text-pretty wrap-anywhere text-muted-foreground sm:text-lg">
+              {siteConfig.description}
+            </p>
+            <Button asChild className="mt-7 h-11 px-4">
+              <a href="/api/health" target="_blank" rel="noreferrer">
+                View API response
+                <ArrowUpRightIcon />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Button>
           </div>
-        </section>
+          <ApiStatus />
+        </div>
       </main>
       <SiteFooter />
     </div>

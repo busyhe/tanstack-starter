@@ -26,7 +26,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         { title: siteConfig.name },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: siteConfig.description },
-        { name: 'keywords', content: 'TanStack Start,React,TypeScript' },
         ...(siteConfig.author
           ? [
               { name: 'author', content: siteConfig.author },

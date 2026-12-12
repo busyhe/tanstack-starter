@@ -2,10 +2,10 @@ import { lstat, readFile, unlink, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline/promises'
+import defaults from '../apps/www/src/config/manifest.json' with { type: 'json' }
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const envFile = resolve(repositoryRoot, 'apps/www/.env')
-const manifestFile = resolve(repositoryRoot, 'apps/www/public/manifest.json')
 const argumentsList = process.argv.slice(2)
 const supportedArguments = new Set(['--', '--force', '--help'])
 const unknownArguments = argumentsList.filter((argument) => !supportedArguments.has(argument))
@@ -20,7 +20,7 @@ if (unknownArguments.length > 0) {
 if (argumentsList.includes('--help')) {
   console.log(`Usage: pnpm scaffold:init [--force]
 
-Create apps/www/.env and synchronize public manifest metadata.
+Create apps/www/.env. The app generates manifest.json from the public settings.
 
 Options:
   --force  Replace an existing apps/www/.env
@@ -36,7 +36,6 @@ if (!force && initialEnvStatus) {
   process.exit(1)
 }
 
-const manifestState = await readManifest()
 const readline = createInterface({ input: process.stdin, output: process.stdout })
 
 try {
@@ -44,12 +43,8 @@ try {
 
   const values = {
     VITE_SITE_URL: await ask('Site URL', 'http://localhost:3000', validateSiteOrigin),
-    VITE_SITE_NAME: await ask('Site name', 'TanStack Starter', validateText(80)),
-    VITE_SITE_DESCRIPTION: await ask(
-      'Site description',
-      'A production-minded TanStack Start application starter',
-      validateText(200),
-    ),
+    VITE_SITE_NAME: await ask('Site name', defaults.name, validateText(80)),
+    VITE_SITE_DESCRIPTION: await ask('Site description', defaults.description, validateText(200)),
     VITE_SITE_AUTHOR: await ask('Author (optional)', '', validateText(100)),
     VITE_HOMEPAGE_URL: await ask('Homepage URL (optional)', '', validateOptionalHttpUrl),
     VITE_GITHUB_URL: await ask('GitHub URL (optional)', '', validateOptionalHttpUrl),
@@ -63,17 +58,6 @@ try {
     ...Object.entries(values).map(([key, value]) => `${key}=${quoteDotenv(value)}`),
     '',
   ].join('\n')
-  const manifest = manifestState.value
-  const manifestContents = `${JSON.stringify(
-    {
-      ...manifest,
-      short_name: values.VITE_SITE_NAME,
-      name: values.VITE_SITE_NAME,
-      description: values.VITE_SITE_DESCRIPTION,
-    },
-    null,
-    2,
-  )}\n`
 
   const currentEnvStatus = await getFileStatus(envFile)
   assertRegularFile(currentEnvStatus, 'apps/www/.env')
@@ -84,17 +68,8 @@ try {
   const previousEnvContents = currentEnvStatus ? await readFile(envFile, 'utf8') : undefined
 
   try {
-    await writeFile(manifestFile, manifestContents, 'utf8')
     await writeFile(envFile, contents, { encoding: 'utf8', flag: currentEnvStatus ? 'w' : 'wx' })
   } catch (error) {
-    const rollbackErrors = []
-
-    try {
-      await writeFile(manifestFile, manifestState.contents, 'utf8')
-    } catch (rollbackError) {
-      rollbackErrors.push(rollbackError)
-    }
-
     try {
       if (previousEnvContents !== undefined) {
         await writeFile(envFile, previousEnvContents, 'utf8')
@@ -102,15 +77,14 @@ try {
         await unlink(envFile)
       }
     } catch (rollbackError) {
-      if (rollbackError?.code !== 'ENOENT') rollbackErrors.push(rollbackError)
+      if (rollbackError?.code !== 'ENOENT') {
+        throw new AggregateError([error, rollbackError], 'Initialization failed and rollback was incomplete')
+      }
     }
 
-    if (rollbackErrors.length > 0) {
-      throw new AggregateError([error, ...rollbackErrors], 'Initialization failed and rollback was incomplete')
-    }
     throw error
   }
-  console.log('Created apps/www/.env and synchronized public/manifest.json metadata. Replace the icons as needed.')
+  console.log('Created apps/www/.env. Replace the icons in apps/www/public as needed.')
 } finally {
   readline.close()
 }
@@ -185,17 +159,4 @@ function assertRegularFile(status, label) {
   if (status && (!status.isFile() || status.isSymbolicLink())) {
     throw new Error(`${label} must be a regular file; symbolic links and special files are refused`)
   }
-}
-
-async function readManifest() {
-  const status = await getFileStatus(manifestFile)
-  assertRegularFile(status, 'apps/www/public/manifest.json')
-  if (!status) throw new Error('apps/www/public/manifest.json is missing')
-
-  const contents = await readFile(manifestFile, 'utf8')
-  const value = JSON.parse(contents)
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('apps/www/public/manifest.json must contain a JSON object')
-  }
-  return { contents, value }
 }
